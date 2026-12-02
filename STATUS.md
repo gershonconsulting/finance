@@ -1,5 +1,5 @@
 # finance.gershon.ai — status
-Last updated: 2026-11-19 · v2.23.4 (Xero-fallbacks work still HELD: secrets, PR #19)
+Last updated: 2026-12-02 · v2.24.0 (Xero-fallbacks work still HELD: secrets, PR #19)
 
 ## Current state
 - Hono on Cloudflare Pages (project gershon-finance). Xero-backed accounts receivable.
@@ -18,6 +18,8 @@ Last updated: 2026-11-19 · v2.23.4 (Xero-fallbacks work still HELD: secrets, PR
 - ✅ v2.23.3 (2026-11-18, HELD, not merged): Xero client ID/secret fallbacks removed from src/index.tsx and server.js; env only (XERO_CLIENT_ID, XERO_CLIENT_SECRET); missing -> 500 JSON 'Xero not configured'.
 
 - ✅ v2.23.4 (2026-11-19): naming "Finance by Gershon.AI" — /app title + sidebar wordmark, home title/og:title; applied at build by scripts/inject-timestamp.mjs (public/index.html untouched). 404/sign-in titles in src/index.tsx left as is (avoid touching auth code while PR #19 is held).
+
+- ✅ v2.24.0 (2026-12-02): e-mail subject standard. Weekly: "Finance by Gershon.AI - Gershon Consulting - Weekly report Nov 24–30, 2026 - ⚠ 2 clients 3+ months late · $5,000 collected · $12,000 overdue"; monthly: "Finance by Gershon.AI - Gershon Consulting - November 2026 report - $20,000 invoiced · $18,000 collected". src/services/finance-subjects.ts + ga-subject.js (copy of radar's helper); test/email-subject.test.mjs. Recipients, sender, body, schedule unchanged.
 
 ## ❌ Open
 - ❌ HELD: secrets. Before merging v2.23.3 Charles must confirm XERO_CLIENT_ID + XERO_CLIENT_SECRET exist in Pages (Production), then rotate the Xero client secret in the Xero developer portal and update the env var; then Olivier says OK. Old values remain in git history and some legacy docs/public/static files (client ID).
