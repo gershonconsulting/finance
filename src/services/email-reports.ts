@@ -6,6 +6,7 @@ import {
   buildOverview, collectPayments, xeroDay, etDay, addDays, addMonths, monthKey, monthLabel,
   daysBetween, fmtMoney, lateLevel, r2, MONTH_NAMES, type OvInvoice, type OvPayment, type ClientRow, type LegalSettings, type Overview,
 } from './account-overview';
+import { weeklySubject, monthlySubject } from './finance-subjects';
 
 const RED = '#FE1B04', DARK = '#d11200', TEXT = '#1d1d1f', MUTED = '#6e6e73', BORDER = '#e5e7eb', TINT = '#fff5f5';
 const LEVEL = {
@@ -188,7 +189,7 @@ export function buildWeeklyReport(invoices: OvInvoice[], payments: OvPayment[] |
     ])),
   ].join('');
 
-  const subject = `Gershon.AI Finance Weekly Report — ${wk.label}${red.length ? ` · ${red.length} client${red.length > 1 ? 's' : ''} 3+ months late` : ''}`;
+  const subject = weeklySubject(wk.label, red.length, fmtMoney(collected, cur), fmtMoney(ov.kpis.overdue, cur));
   const pre = `${fmtMoney(collected, cur)} collected · ${fmtMoney(invoiced, cur)} invoiced · ${fmtMoney(ov.kpis.overdue, cur)} overdue`;
   const footer = `Week ${wk.key}: Monday ${wk.start} to Sunday ${wk.end} (New York time). Collected = payments recorded in Xero${ov.collectedSource === 'payments' ? '' : ' (dates from “fully paid on”, part-payments not dated)'}; invoiced = invoices dated in the week (drafts and voids excluded). Balances are as of ${ov.today}.<br>Generated ${now.toISOString().slice(0, 16).replace('T', ' ')} UTC by finance.gershon.ai — this report is a feature of the Finance app, no other system has to run for it to arrive.`;
 
@@ -322,7 +323,7 @@ export function buildMonthlyReport(
       + `<div style="font-size:12px;color:${MUTED};padding-top:6px;">12-month total: ${fmtMoney(ov.monthly.filter(m => m.month <= mp.key).slice(-12).reduce((s, m) => s + m.invoiced, 0), cur)} invoiced, ${fmtMoney(ov.monthly.filter(m => m.month <= mp.key).slice(-12).reduce((s, m) => s + m.collected, 0), cur)} collected.</div>`),
   ].join('');
 
-  const subject = `Gershon.AI Finance Monthly Report — ${mp.label}`;
+  const subject = monthlySubject(mp.label, red.length, fmtMoney(invoiced, cur), fmtMoney(collected, cur));
   const pre = `${fmtMoney(invoiced, cur)} invoiced · ${fmtMoney(collected, cur)} collected · ${fmtMoney(ov.kpis.overdue, cur)} overdue`;
   const footer = `${mp.label}: ${mp.start} to ${mp.end}. Invoiced = invoices dated in the month (drafts and voids excluded); collected = payments recorded in Xero in the month. Balances (owed, overdue, ageing, late) are as of ${ov.today}, the day the report was generated. Profit &amp; loss and bank figures come straight from Xero reports.<br>Generated ${now.toISOString().slice(0, 16).replace('T', ' ')} UTC by finance.gershon.ai.`;
   const text = [
