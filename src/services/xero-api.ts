@@ -113,6 +113,18 @@ export class XeroApiService {
     return out;
   }
 
+  // v2.25.0 — read-only list of quotes (needs accounting.transactions.read, already granted). Pages of 100.
+  async getQuotes(): Promise<any[]> {
+    const out: any[] = [];
+    for (let page = 1; page <= 20; page++) {
+      const data = await this.fetchXero('/Quotes', { page: String(page), order: 'Date DESC' });
+      const batch = data.Quotes || [];
+      out.push(...batch);
+      if (batch.length < 100) break;
+    }
+    return out;
+  }
+
   // v2.21.0 — receivable payments (cash in), newest pages first. Xero pages at 100.
   async getPayments(fromDate?: string): Promise<any[]> {
     const out: any[] = [];

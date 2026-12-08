@@ -4224,7 +4224,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const titles = {
     dashboard: 'Dashboard', invoices: 'Invoices', clients: 'Clients', trends: 'Trends',
     analytics: 'Analytics', goals: 'Goals', valuation: 'Valuation', bank: 'Bank',
-    mom: 'MoM Evolution', swot: 'SWOT', reports: 'Executive Reports', legal: 'Legal',
+    mom: 'MoM Evolution', swot: 'SWOT', reports: 'Executive Reports', legal: 'Legal', quotes: 'Quotes',
   };
   function setTitle(tab) {
     const h1 = document.getElementById('pageTitle');
