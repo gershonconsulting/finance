@@ -301,6 +301,7 @@
                     <a class="nav-item tab-button active" data-tab="dashboard"><i class="fas fa-home"></i>Dashboard</a>
                     <a class="nav-item tab-button" data-tab="invoices"><i class="fas fa-file-invoice-dollar"></i>Invoices</a>
                     <a class="nav-item tab-button" data-tab="clients"><i class="fas fa-users"></i>Clients</a>
+                    <a class="nav-item tab-button" data-tab="quotes"><i class="fas fa-file-signature"></i>Quotes</a>
                     <a class="nav-item tab-button" data-tab="legal"><i class="fas fa-gavel"></i>Legal</a>
                     <a class="nav-item tab-button" data-tab="trends"><i class="fas fa-chart-line"></i>Trends</a>
                     <a class="nav-item tab-button" data-tab="analytics"><i class="fas fa-chart-pie"></i>Analytics</a>
@@ -672,6 +673,10 @@
                 </div>
 
                 <!-- v2.22.0 — Legal: long unpaid cases, kept out of collections -->
+                <div id="tab-quotes" class="tab-content hidden">
+                    <div id="ovQuotes"></div>
+                </div>
+
                 <div id="tab-legal" class="tab-content hidden">
                     <div id="ovLegal"></div>
                 </div>
@@ -1511,6 +1516,7 @@
 <script src="/static/app.js"></script>
 <script src="/static/client-profile.js"></script>
 <script src="/static/overview.js?v=2.21.0"></script>
+<script src="/static/quotes.js?v=2.25.0"></script>
 <script src="/static/unified-theme.js?v=2.19.0"></script>
     </body>
     </html>

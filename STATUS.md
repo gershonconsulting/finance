@@ -1,5 +1,5 @@
 # finance.gershon.ai — status
-Last updated: 2026-12-02 · v2.24.0 (Xero-fallbacks work still HELD: secrets, PR #19)
+Last updated: 2026-12-08 · v2.25.0 (Xero-fallbacks work still HELD: secrets, PR #19)
 
 ## Current state
 - Hono on Cloudflare Pages (project gershon-finance). Xero-backed accounts receivable.
@@ -21,7 +21,11 @@ Last updated: 2026-12-02 · v2.24.0 (Xero-fallbacks work still HELD: secrets, PR
 
 - ✅ v2.24.0 (2026-12-02): e-mail subject standard. Weekly: "Finance by Gershon.AI - Gershon Consulting - Weekly report Nov 24–30, 2026 - ⚠ 2 clients 3+ months late · $5,000 collected · $12,000 overdue"; monthly: "Finance by Gershon.AI - Gershon Consulting - November 2026 report - $20,000 invoiced · $18,000 collected". src/services/finance-subjects.ts + ga-subject.js (copy of radar's helper); test/email-subject.test.mjs. Recipients, sender, body, schedule unchanged.
 
+- ✅ v2.25.0 (2026-12-08): Quotes page (read-only). GET /api/quotes lists Xero quotes (contact, number, date, expiry, status, total, currency), tiles for quotes out (SENT) and count/value per status, and "Closing without a quote" (companies in Streak GC Pipeline › 8. Closing with no SENT/ACCEPTED/INVOICED quote; names matched case/punctuation/legal-suffix insensitively). Scope accounting.transactions.read already covers quotes. Closing list = dated snapshot (6 companies, 2026-12-08) until STREAK_API_KEY is set in Pages. Nothing is created or sent in Xero. test/quotes.test.mjs.
+
 ## ❌ Open
+- ❌ Live Closing list: set STREAK_API_KEY (Pages, Production) so the Closing list is live instead of the 2026-12-08 snapshot (secret — needs Olivier OK / Charles).
+- ❌ "Create draft quote in Xero" (write to Xero, needs accounting.transactions write scope + Olivier OK) — NOT built; only proposed.
 - ❌ HELD: secrets. Before merging v2.23.3 Charles must confirm XERO_CLIENT_ID + XERO_CLIENT_SECRET exist in Pages (Production), then rotate the Xero client secret in the Xero developer portal and update the env var; then Olivier says OK. Old values remain in git history and some legacy docs/public/static files (client ID).
 - ❌ ~90 legacy status docs at the root — archive into /docs.
 

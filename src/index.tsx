@@ -16,6 +16,8 @@ import { buildOverview, DEFAULT_LEGAL, type LegalSettings } from './services/acc
 import { buildWeeklyReport, buildMonthlyReport, parsePnL, parseBankSummary, dueReport, lastMonthPeriod } from './services/email-reports';
 import { readServiceToken, writeServiceToken, getServiceAccess } from './services/service-token';
 import { etHour, addMonths, monthKey, etDay } from './services/account-overview';
+import { normalizeQuotes, summarizeQuotes, closingWithoutQuote } from './services/quotes';
+import { loadClosing } from './services/closing';
 import pkg from '../package.json';
 
 type Bindings = {
@@ -25,6 +27,7 @@ type Bindings = {
   GOALS_KV: KVNamespace;
   RESEND_API_KEY?: string;
   CRON_SECRET?: string;
+  STREAK_API_KEY?: string;
   CANONICAL_REDIRECT?: string;
 };
 
@@ -1838,6 +1841,30 @@ async function loadLedger(xero: XeroApiService) {
 }
 
 const clientKeyFor = (name: string, accountNumber?: string) => resolveClientKey(accountNumber ? { AccountNumber: accountNumber } : null, name).key;
+
+// v2.25.0 — read-only Xero quotes + Closing companies without a quote. Never writes to Xero.
+app.get('/api/quotes', async (c) => {
+  try {
+    const { session } = await getSessionWithRefresh(c);
+    if (!session?.accessToken || !session?.tenantId) return c.json({ error: 'Not authenticated' }, 401);
+    const xero = new XeroApiService(session.accessToken, session.tenantId);
+    const today = new Date().toISOString().slice(0, 10);
+    let raw: any[];
+    try { raw = await xero.getQuotes(); }
+    catch (e: any) {
+      const m = String(e.message || '');
+      if (/\((401|403)\)/.test(m)) return c.json({ ok: false, needsScope: true, error: 'Xero refused the quotes request. Sign out and sign in to Xero again to grant the accounting.transactions permission.' });
+      throw e;
+    }
+    const quotes = normalizeQuotes(raw, today);
+    const closing = await loadClosing(c.env);
+    return c.json({ ok: true, generatedAt: new Date().toISOString(), today, quotes, summary: summarizeQuotes(quotes),
+      closing: { source: closing.source, asOf: closing.asOf, note: closing.note || null, total: closing.companies.length, withoutQuote: closingWithoutQuote(closing.companies, quotes) } });
+  } catch (e: any) {
+    console.error('quotes error:', e);
+    return c.json({ error: e.message || 'Failed to load quotes' }, 500);
+  }
+});
 
 // v2.22.0 — legal cases (long unpaid, handed to legal). Settings in KV.
 async function legalSettings(kv: KVNamespace | undefined): Promise<LegalSettings> {
