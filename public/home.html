@@ -19,7 +19,7 @@
      signed-in visitor to /app, which made the page invisible to its owners.) */
   document.addEventListener('DOMContentLoaded', function () {
     var signedIn = false;
-    try { signedIn = !!localStorage.getItem('xero_session'); } catch (e) {}
+    try { signedIn = /^v1\./.test(localStorage.getItem('xero_session') || ''); } catch (e) {}
     if (!signedIn) return;
 
     document.querySelectorAll('a[href="/auth/login"]').forEach(function (a) {

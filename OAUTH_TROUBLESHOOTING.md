@@ -45,7 +45,7 @@ Created at 2026-01-05T02:06:48.1371101Z UTC
 
 **Important**: This date is NOT the secret! The actual secret looks like:
 ```
-1V72d0a3rmemuOng7bW5MikXQTlR60hIiQCpLh0w7ON7E15U
+<XERO_CLIENT_SECRET>
 ```
 
 The secret is only shown ONCE when you click "Generate a secret" in Xero. If you didn't save it, you cannot retrieve it.
@@ -119,7 +119,7 @@ This link goes directly to the `GET /auth/login` endpoint which:
    - Go to: https://3000-ipvcm98kowbtq5i0syvrt-de59bda9.sandbox.novita.ai
    - Click **Settings** tab
    - Enter:
-     - Client ID: `0CA378B164364DB0821A6014520913E6`
+     - Client ID: `<XERO_CLIENT_ID>`
      - Client Secret: (paste your NEW secret)
      - Redirect URI: (already filled, read-only)
    - Click **"Save Configuration"**
@@ -186,7 +186,7 @@ Success! Connected!
 
 The app has pre-configured working credentials in `.dev.vars`:
 ```bash
-XERO_CLIENT_ID=0CA378B164364DB0821A6014520913E6
+XERO_CLIENT_ID=<XERO_CLIENT_ID>
 XERO_CLIENT_SECRET=<set in Cloudflare Pages Production (secret) - never commit>
 XERO_REDIRECT_URI=https://3000-ipvcm98kowbtq5i0syvrt-de59bda9.sandbox.novita.ai/auth/callback
 ```

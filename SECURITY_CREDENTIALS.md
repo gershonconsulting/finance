@@ -14,8 +14,8 @@ This application contains **PRIVATE CREDENTIALS** for personal use only.
 
 ```bash
 # Location: /home/user/webapp/.dev.vars
-XERO_CLIENT_ID=0CA378B164364DB0821A6014520913E6
-XERO_CLIENT_SECRET=eGbADLibs2cAOi5U3m8jdZDzbqRFIkIxWKkDN9BkKDA-EEPc
+XERO_CLIENT_ID=<XERO_CLIENT_ID>
+XERO_CLIENT_SECRET=<XERO_CLIENT_SECRET>
 XERO_REDIRECT_URI=https://3000-ipvcm98kowbtq5i0syvrt-de59bda9.sandbox.novita.ai/auth/callback
 ```
 
@@ -42,8 +42,8 @@ XERO_REDIRECT_URI=https://3000-ipvcm98kowbtq5i0syvrt-de59bda9.sandbox.novita.ai/
 
 ### Application Information
 - **App Name**: GC Reports (or your app name in Xero Developer Portal)
-- **Client ID**: `0CA378B164364DB0821A6014520913E6`
-- **Client Secret**: `eGbADLibs2cAOi5U3m8jdZDzbqRFIkIxWKkDN9BkKDA-EEPc`
+- **Client ID**: `<XERO_CLIENT_ID>`
+- **Client Secret**: `<XERO_CLIENT_SECRET>`
 - **Created**: 2026-01-05
 - **Owner**: Your Xero Developer account
 

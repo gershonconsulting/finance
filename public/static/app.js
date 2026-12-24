@@ -1152,18 +1152,6 @@ function loadCurrentSettings() {
   updateSettingsStatus();
 }
 
-// Load default (pre-configured) credentials
-function loadDefaultSettings() {
-  // Default credentials from .dev.vars
-  const defaultClientId = '0CA378B164364DB0821A6014520913E6';
-  const defaultClientSecret = '1V72d0a3rmemuOng7bW5MikXQTlR60hIiQCpLh0w7ON7E15U';
-  
-  document.getElementById('clientId').value = defaultClientId;
-  document.getElementById('clientSecret').value = defaultClientSecret;
-  
-  alert('✅ Default configuration loaded! Click "Save Configuration" to use these credentials.');
-}
-
 // Save settings to localStorage
 function saveSettings() {
   const clientId = document.getElementById('clientId').value.trim();
@@ -4287,6 +4275,26 @@ window.markDemoActive = markDemoActive;
 (function () {
   // ---------- 401 -> logout auto-redirect ------------------------------------
   let __did401 = false;
+  // v2.26.0 — a 401 means either our own session is over (go to the normal
+  // sign-in on the home page) or only Xero refused (keep the page, show a banner).
+  async function on401(url) {
+    console.warn('[v17] 401 from', url);
+    try {
+      const st = await axios.get('/api/auth/status');
+      if (st.data && st.data.authenticated === false) { logout(); return; }
+    } catch (e) { /* could not check — fall through to the banner */ }
+    show401Banner();
+  }
+  function show401Banner() {
+    try {
+      if (document.getElementById('v17-401-banner')) return;
+      const banner = document.createElement('div');
+      banner.id = 'v17-401-banner';
+      banner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;padding:10px 20px;background:#f59e0b;color:#fff;text-align:center;font-weight:600;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,0.15);display:flex;justify-content:center;align-items:center;gap:12px';
+      banner.innerHTML = '<span>Some Xero data could not load — your session may be expired.</span><button onclick="logout()" style="background:#fff;color:#dc2626;padding:4px 12px;border-radius:6px;font-weight:700">Sign in again</button><button onclick="this.parentElement.remove()" style="background:transparent;color:#fff;padding:4px 8px;border:1px solid #fff;border-radius:6px">Dismiss</button>';
+      document.body.appendChild(banner);
+    } catch {}
+  }
   if (window.axios) {
     window.axios.interceptors.response.use(
       r => r,
@@ -4295,8 +4303,7 @@ window.markDemoActive = markDemoActive;
         const url = err?.config?.url || '';
         if (status === 401 && url.includes('/api/') && !url.includes('/auth/') && !__did401) {
           __did401 = true;
-          console.warn('[v17] 401 via axios on', url, '— Xero session may be expired.');
-          // No auto-logout — banner already shown by fetch interceptor handles UX.
+          on401(url);
         }
         return Promise.reject(err);
       }
@@ -4305,26 +4312,14 @@ window.markDemoActive = markDemoActive;
   // Clear any stale sticky flag from earlier builds.
   try { sessionStorage.removeItem('_did_redirect_login'); } catch {}
   // Also intercept raw fetch() for endpoints we call directly.
-  // Once per page load (not sticky across reloads) — on the FIRST 401 from
-  // any Xero-backed /api/ endpoint, force a clean logout so the user is sent
-  // to the Xero login screen instead of staring at empty / demo data.
+  // Handled once per page load, on the first 401 — see on401 above.
   const __origFetch = window.fetch.bind(window);
   window.fetch = async function (...a) {
     const res = await __origFetch(...a);
     const url = String(a[0] || '');
     if (res.status === 401 && url.includes('/api/') && !url.includes('/auth/') && !__did401) {
       __did401 = true;
-      console.warn('[v17] 401 from', url, '— Xero session may be expired.');
-      try {
-        if (!document.getElementById('v17-401-banner')) {
-          const banner = document.createElement('div');
-          banner.id = 'v17-401-banner';
-          banner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;padding:10px 20px;background:#f59e0b;color:#fff;text-align:center;font-weight:600;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,0.15);display:flex;justify-content:center;align-items:center;gap:12px';
-          banner.innerHTML = '<span>Some Xero data could not load — your session may be expired.</span><button onclick="logout()" style="background:#fff;color:#dc2626;padding:4px 12px;border-radius:6px;font-weight:700">Sign in again</button><button onclick="this.parentElement.remove()" style="background:transparent;color:#fff;padding:4px 8px;border:1px solid #fff;border-radius:6px">Dismiss</button>';
-          document.body.appendChild(banner);
-        }
-      } catch {}
-      // No auto-logout, no auto-reload — user decides when to re-authenticate.
+      on401(url);
     }
     return res;
   };

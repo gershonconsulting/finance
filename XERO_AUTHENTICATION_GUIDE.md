@@ -57,8 +57,8 @@ This will show:
 Your app is pre-configured with these Xero OAuth credentials:
 
 ```
-Client ID: 0CA378B164364DB0821A6014520913E6
-Client Secret: 1V72d0a3rmemuOng7bW5MikXQTlR60hIiQCpLh0w7ON7E15U
+Client ID: <XERO_CLIENT_ID>
+Client Secret: <XERO_CLIENT_SECRET>
 Redirect URI: https://3000-ipvcm98kowbtq5i0syvrt-de59bda9.sandbox.novita.ai/auth/callback
 ```
 

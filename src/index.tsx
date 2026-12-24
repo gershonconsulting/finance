@@ -14,7 +14,8 @@ import { captureBundle } from './services/snapshot-capture';
 import { buildClientProfile, marginFromPnL, resolveClientKey } from './services/client-profile';
 import { buildOverview, DEFAULT_LEGAL, type LegalSettings } from './services/account-overview';
 import { buildWeeklyReport, buildMonthlyReport, parsePnL, parseBankSummary, dueReport, lastMonthPeriod } from './services/email-reports';
-import { readServiceToken, writeServiceToken, getServiceAccess } from './services/service-token';
+import { readServiceToken, writeServiceToken, getServiceAccess, ownerTenantId } from './services/service-token';
+import { signSession, verifySession, type SessionData } from './services/session';
 import { etHour, addMonths, monthKey, etDay } from './services/account-overview';
 import { normalizeQuotes, summarizeQuotes, closingWithoutQuote } from './services/quotes';
 import { loadClosing } from './services/closing';
@@ -27,6 +28,8 @@ type Bindings = {
   GOALS_KV: KVNamespace;
   RESEND_API_KEY?: string;
   CRON_SECRET?: string;
+  SESSION_SECRET?: string; // optional; otherwise a key kept in GOALS_KV signs sessions
+  XERO_TENANT_ID?: string; // optional; pins the only Xero organisation allowed to sign in
   STREAK_API_KEY?: string;
   CANONICAL_REDIRECT?: string;
 };
@@ -108,57 +111,22 @@ app.use('/api/*', async (c, next) => {
   if (PUBLIC_API_PATHS.has(path)) return next();
   if (c.req.method === 'OPTIONS') return next(); // CORS preflight
 
-  const session = getSession(c);
+  let session: SessionData | null;
+  try { session = await getSession(c); }
+  catch (e) {
+    console.error('Session check unavailable:', e);
+    return c.json({ error: 'Sign-in check is temporarily unavailable. Please try again.' }, 503);
+  }
   if (!session?.accessToken) {
     return c.json({ error: 'Not authenticated', authenticated: false }, 401);
   }
   return next();
 });
 
-// Session storage - Using client-side tokens instead of server-side Map
-interface SessionData {
-  accessToken?: string;
-  refreshToken?: string;
-  tenantId?: string;
-  expiresAt?: number;
-}
-
-// Simple Base64 encoding/decoding for session data
-function encodeSession(session: SessionData): string {
-  try {
-    return btoa(JSON.stringify(session));
-  } catch (e) {
-    console.error('Session encode error:', e);
-    return '';
-  }
-}
-
-function decodeSession(encoded: string): SessionData | null {
-  try {
-    if (!encoded) return null;
-    return JSON.parse(atob(encoded));
-  } catch (e) {
-    console.error('Session decode error:', e);
-    return null;
-  }
-}
-
-// Helper to get session from cookie or header
-function getSession(c: any): SessionData | null {
-  // Check X-Session-Token header (from frontend)
-  const sessionHeader = c.req.header('X-Session-Token');
-  if (sessionHeader) {
-    return decodeSession(sessionHeader);
-  }
-  
-  // Check Authorization header
-  const authHeader = c.req.header('Authorization');
-  if (authHeader) {
-    const token = authHeader.replace('Bearer ', '');
-    return decodeSession(token);
-  }
-  
-  return null;
+// Sessions are server-signed tokens held by the browser — see services/session.ts.
+// Every reader goes through getSession / getSessionWithRefresh, never the raw header.
+async function getSession(c: any): Promise<SessionData | null> {
+  return verifySession(c.env, getSessionToken(c));
 }
 
 // Helper to get session token from request (for refresh)
@@ -183,7 +151,7 @@ async function getSessionWithRefresh(c: any): Promise<{ session: SessionData | n
     return { session: null, sessionToken: null };
   }
   
-  const session = decodeSession(sessionToken);
+  const session = await verifySession(c.env, sessionToken);
   if (!session) {
     return { session: null, sessionToken: null };
   }
@@ -203,7 +171,8 @@ async function getSessionWithRefresh(c: any): Promise<{ session: SessionData | n
       const kv = c.env?.GOALS_KV;
       let fresh: { accessToken: string; refreshToken: string; expiresAt: number } | null = null;
       const stored = await readServiceToken(kv);
-      if (stored && stored.tenantId === session.tenantId) {
+      if (stored && stored.tenantId !== session.tenantId) return { session: null, sessionToken: null };
+      if (stored) {
         try { fresh = await getServiceAccess(kv, oauth, 'browser'); } catch (e) { console.error('KV chain refresh failed, trying browser token:', e); }
       }
       if (!fresh && session.refreshToken) {
@@ -215,7 +184,7 @@ async function getSessionWithRefresh(c: any): Promise<{ session: SessionData | n
         session.accessToken = fresh.accessToken;
         session.refreshToken = fresh.refreshToken;
         session.expiresAt = fresh.expiresAt;
-        const updatedToken = encodeSession(session);
+        const updatedToken = await signSession(c.env, session);
         try { c.header('X-Session-Refresh', updatedToken); } catch {}
         return { session, sessionToken: updatedToken };
       }
@@ -232,11 +201,6 @@ async function getSessionWithRefresh(c: any): Promise<{ session: SessionData | n
   return { session, sessionToken: sessionToken };
 }
 
-// Helper to create session token
-function createSessionToken(data: SessionData): string {
-  return encodeSession(data);
-}
-
 // API Routes
 
 // Health check with version info
@@ -248,6 +212,7 @@ app.get('/api/health', (c) => {
     releaseDate: '2026-11-13T00:00:00Z',
     server: 'cloudflare-workers',
     fixes: [
+      'v2.26.0: Security — sessions are signed by the server and expire after 30 days (everyone signs in to Xero once more); only the Gershon Xero organisation can sign in',
       'v2.23.2: One source of truth for the version (package.json) — /api/health and the home page footer no longer hard-code it (footer was stuck on v2.20.0)',
       'v2.23.1: New brand red #FE1B04 (dark #d11200, tint #fff5f5) replaces the old #CC3333 across the app, login/404 pages and e-mail reports',
       'v2.22.0: Ready for finance.gershon.ai (switch with CANONICAL_REDIRECT=on once the domain is attached); Legal section — long-unpaid cases kept out of collections (owed, overdue, ageing, DSO, collection rate, alerts); Google Sheets + Extract Data integrations removed',
@@ -289,7 +254,7 @@ app.get('/api/auto-connect', async (c) => {
     const { env } = c;
     
     // Check if already authenticated
-    const existingSession = getSession(c);
+    const existingSession = await getSession(c);
     if (existingSession?.accessToken && existingSession?.tenantId) {
       return c.json({ 
         success: true, 
@@ -413,15 +378,17 @@ app.get('/auth/callback', async (c) => {
     // Exchange code for tokens
     const tokens = await oauth.exchangeCodeForTokens(code);
     
-    // Get tenant ID
-    const tenantId = await oauth.getTenantId(tokens.accessToken);
+    // Only the owner's Xero organisation may sign in. Checked before anything
+    // is stored, so another organisation can neither read data nor replace the
+    // credential the scheduled reports use.
+    const tenantId = await oauth.getTenantId(tokens.accessToken, await ownerTenantId(c.env));
     tokens.tenantId = tenantId;
     
     // v2.21.0 — keep a server-side copy so the weekly / monthly reports can run headless.
     await writeServiceToken(c.env?.GOALS_KV, { accessToken: tokens.accessToken, refreshToken: tokens.refreshToken, tenantId, expiresAt: tokens.expiresAt, source: 'sign-in' });
 
     // Create session token
-    const sessionToken = createSessionToken({
+    const sessionToken = await signSession(c.env, {
       accessToken: tokens.accessToken,
       refreshToken: tokens.refreshToken,
       tenantId: tenantId,
@@ -493,13 +460,14 @@ app.get('/auth/callback', async (c) => {
     `);
   } catch (error: any) {
     console.error('OAuth callback error:', error);
-    return c.html(`<h1>Authentication Error</h1><p>${error.message}</p>`);
+    const safe = String(error?.message || 'Sign-in failed').replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+    return c.html(`<h1>Authentication Error</h1><p>${safe}</p><p><a href="/">Back to home</a></p>`);
   }
 });
 
 // Get authentication status
-app.get('/api/auth/status', (c) => {
-  const session = getSession(c);
+app.get('/api/auth/status', async (c) => {
+  const session = await getSession(c);
   return c.json({
     authenticated: session?.accessToken ? true : false,
     tenantId: session?.tenantId || null,
@@ -547,7 +515,7 @@ app.get('/api/invoices', async (c) => {
 // Get Profit & Loss report
 app.get('/api/reports/profit-loss', async (c) => {
   try {
-    const session = getSession(c);
+    const session = await getSession(c);
     if (!session?.accessToken || !session?.tenantId) {
       return c.json({ error: 'Not authenticated' }, 401);
     }
@@ -567,7 +535,7 @@ app.get('/api/reports/profit-loss', async (c) => {
 // Get Balance Sheet report
 app.get('/api/reports/balance-sheet', async (c) => {
   try {
-    const session = getSession(c);
+    const session = await getSession(c);
     if (!session?.accessToken || !session?.tenantId) {
       return c.json({ error: 'Not authenticated' }, 401);
     }
@@ -586,7 +554,7 @@ app.get('/api/reports/balance-sheet', async (c) => {
 // Get Bank Transactions
 app.get('/api/transactions', async (c) => {
   try {
-    const session = getSession(c);
+    const session = await getSession(c);
     if (!session?.accessToken || !session?.tenantId) {
       return c.json({ error: 'Not authenticated' }, 401);
     }
@@ -1269,7 +1237,7 @@ app.get('/api/demo/clients-awaiting-payment', (c) => {
 // Export invoice summary to CSV
 app.get('/api/export/summary', async (c) => {
   try {
-    const session = getSession(c);
+    const session = await getSession(c);
     let summary;
     
     if (!session?.accessToken || !session?.tenantId) {
@@ -1305,7 +1273,7 @@ app.get('/api/export/summary', async (c) => {
 // Export invoices to CSV
 app.get('/api/export/invoices', async (c) => {
   try {
-    const session = getSession(c);
+    const session = await getSession(c);
     let invoices;
     
     if (!session?.accessToken || !session?.tenantId) {
@@ -1362,7 +1330,7 @@ app.get('/api/export/invoices', async (c) => {
 // Export transactions to CSV
 app.get('/api/export/transactions', async (c) => {
   try {
-    const session = getSession(c);
+    const session = await getSession(c);
     let transactions;
     
     if (!session?.accessToken || !session?.tenantId) {
@@ -1412,7 +1380,7 @@ app.get('/api/export/transactions', async (c) => {
 // Export Profit & Loss report to CSV
 app.get('/api/export/profit-loss', async (c) => {
   try {
-    const session = getSession(c);
+    const session = await getSession(c);
     let report;
     
     if (!session?.accessToken || !session?.tenantId) {
@@ -1444,7 +1412,7 @@ app.get('/api/export/profit-loss', async (c) => {
 // Export Balance Sheet to CSV
 app.get('/api/export/balance-sheet', async (c) => {
   try {
-    const session = getSession(c);
+    const session = await getSession(c);
     let report;
     
     if (!session?.accessToken || !session?.tenantId) {
@@ -1476,7 +1444,7 @@ app.get('/api/export/balance-sheet', async (c) => {
 // Export clients awaiting payment to CSV
 app.get('/api/export/clients-awaiting-payment', async (c) => {
   try {
-    const session = getSession(c);
+    const session = await getSession(c);
     let clients;
     
     if (!session?.accessToken || !session?.tenantId) {
@@ -1545,7 +1513,7 @@ app.get('/api/export/clients-awaiting-payment', async (c) => {
 // Export invoices by aging to CSV
 app.get('/api/export/invoices-by-aging', async (c) => {
   try {
-    const session = getSession(c);
+    const session = await getSession(c);
     let aging;
     
     if (!session?.accessToken || !session?.tenantId) {
@@ -1582,7 +1550,7 @@ app.get('/api/export/invoices-by-aging', async (c) => {
 // Export payment trends to CSV
 app.get('/api/export/payment-trends', async (c) => {
   try {
-    const session = getSession(c);
+    const session = await getSession(c);
     
     if (!session?.accessToken || !session?.tenantId) {
       return c.json({ error: 'Not authenticated' }, 401);

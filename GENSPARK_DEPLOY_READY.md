@@ -9,8 +9,8 @@ Your Gershon Finance Dashboard is now configured for **GenSpark Hosted Deploy** 
 ## 📦 What's Ready
 
 ### ✅ Credentials Embedded
-- ✅ Client ID: `0CA378B164364DB0821A6014520913E6`
-- ✅ Client Secret: `-OvY_3_op75SDteQt6tOqvZVyZ3Ihq07aE32QYGOCWiqHhvh`
+- ✅ Client ID: `<XERO_CLIENT_ID>`
+- ✅ Client Secret: `<XERO_CLIENT_SECRET>`
 - ✅ Auto-detecting redirect URI based on hostname
 - ✅ No environment variables needed
 
@@ -82,7 +82,7 @@ Expected response:
 **IMPORTANT:** Make sure both redirect URIs are configured in your Xero OAuth app:
 
 1. Go to: https://developer.xero.com/app/manage
-2. Find your app (Client ID: `0CA378B164364DB0821A6014520913E6`)
+2. Find your app (Client ID: `<XERO_CLIENT_ID>`)
 3. Add these redirect URIs:
 
 ```

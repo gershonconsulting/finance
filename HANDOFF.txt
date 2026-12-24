@@ -236,6 +236,20 @@ app.js is still untouched.
   - Same open items as section 10 (Xero secret in code, Google Sheets
     IMPORTDATA links needing login, weekly report auth).
 
+12. 2026-12-24 - SIGNED SESSIONS (v2.26.0)
+----------------------------------------------------------------
+Branch security/signed-sessions (PR to main, NOT merged).
+  - Session = v1.<payload>.<HMAC-SHA-256>, src/services/session.ts. All reads go
+    through getSession / getSessionWithRefresh. Lasts 30 days from sign-in.
+  - Signing key: env SESSION_SECRET (32+ chars), else generated once in GOALS_KV
+    `auth:session_key`. Never return that key from an endpoint. Delete it (or
+    change SESSION_SECRET) to sign everybody out.
+  - Sign-in allowed only for the Xero organisation in `xero_service_token`, or
+    env XERO_TENANT_ID when set. If the owner is ever refused, set
+    XERO_TENANT_ID to the right organisation ID.
+  - Xero credentials now come from env only (sections 2 and 10 are older).
+  - [TODO] Rotate the Xero client secret: old values remain in git history.
+
 ================================================================
 END OF HANDOFF
 ================================================================

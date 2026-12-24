@@ -3,8 +3,8 @@
 ## Your Xero OAuth Credentials
 
 ```
-Client ID: 0CA378B164364DB0821A6014520913E6
-Client Secret: -OvY_3_op75SDteQt6tOqvZVyZ3Ihq07aE32QYGOCWiqHhvh
+Client ID: <XERO_CLIENT_ID>
+Client Secret: <XERO_CLIENT_SECRET>
 ```
 
 ---
@@ -15,7 +15,7 @@ Client Secret: -OvY_3_op75SDteQt6tOqvZVyZ3Ihq07aE32QYGOCWiqHhvh
 
 **Go to:** https://developer.xero.com/app/manage
 
-1. Find your app with Client ID: `0CA378B164364DB0821A6014520913E6`
+1. Find your app with Client ID: `<XERO_CLIENT_ID>`
 2. Click **Edit**
 3. Go to **OAuth 2.0 redirect URIs** section
 4. Click **"Add URI"** and add:
@@ -58,10 +58,10 @@ Add these three variables:
 
 ```
 Variable Name: XERO_CLIENT_ID
-Value: 0CA378B164364DB0821A6014520913E6
+Value: <XERO_CLIENT_ID>
 
 Variable Name: XERO_CLIENT_SECRET
-Value: -OvY_3_op75SDteQt6tOqvZVyZ3Ihq07aE32QYGOCWiqHhvh
+Value: <XERO_CLIENT_SECRET>
 
 Variable Name: XERO_REDIRECT_URI
 Value: https://finance.gershoncrm.com/auth/callback

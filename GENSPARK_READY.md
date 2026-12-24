@@ -120,8 +120,8 @@ curl https://finance.gershoncrm.com/api/health
 
 | Variable | Where to Find | Example |
 |----------|---------------|---------|
-| `XERO_CLIENT_ID` | Xero Developer Portal | `0CA378B1...` |
-| `XERO_CLIENT_SECRET` | Xero Developer Portal | `1V72d0a3...` |
+| `XERO_CLIENT_ID` | Xero Developer Portal | `<XERO_CLIENT_ID>` |
+| `XERO_CLIENT_SECRET` | Xero Developer Portal | `<XERO_CLIENT_SECRET>` |
 | `XERO_REDIRECT_URI` | Static value | `https://finance.gershoncrm.com/auth/callback` |
 
 **Where to get Xero credentials:**

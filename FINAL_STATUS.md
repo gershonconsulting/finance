@@ -18,8 +18,8 @@ Your Gershon Finance Dashboard has been **successfully converted from Cloudflare
    - Server file: `server.js` (448 lines, complete implementation)
 
 2. **Embedded Xero Credentials**
-   - Client ID: `0CA378B164364DB0821A6014520913E6`
-   - Client Secret: `-OvY_3_op75SDteQt6tOqvZVyZ3Ihq07aE32QYGOCWiqHhvh`
+   - Client ID: `<XERO_CLIENT_ID>`
+   - Client Secret: `<XERO_CLIENT_SECRET>`
    - Auto-detecting redirect URI based on hostname
    - No environment variables required
 
@@ -129,7 +129,7 @@ finance.gershoncrm.com
 **IMPORTANT:** Before testing production, add the production redirect URI to your Xero OAuth app:
 
 1. Go to: https://developer.xero.com/app/manage
-2. Find your app with Client ID: `0CA378B164364DB0821A6014520913E6`
+2. Find your app with Client ID: `<XERO_CLIENT_ID>`
 3. Click **Edit**
 4. Add these redirect URIs:
 

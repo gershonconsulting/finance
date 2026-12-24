@@ -7,8 +7,8 @@
 ### Embedded Credentials
 
 ```typescript
-Client ID: 0CA378B164364DB0821A6014520913E6
-Client Secret: -OvY_3_op75SDteQt6tOqvZVyZ3Ihq07aE32QYGOCWiqHhvh
+Client ID: <XERO_CLIENT_ID>
+Client Secret: <XERO_CLIENT_SECRET>
 
 Redirect URIs (auto-detected by host):
 - finance.gershoncrm.com → https://finance.gershoncrm.com/auth/callback

@@ -31,8 +31,8 @@ Your credentials have been securely configured and the application is ready to u
 **Where stored**: `.dev.vars` file (local only, NOT in git)
 
 ```
-Client ID: 0CA378B164364DB0821A6014520913E6
-Client Secret: eGbADLibs2cAOi5U3m8jdZDzbqRFIkIxWKkDN9BkKDA-EEPc
+Client ID: <XERO_CLIENT_ID>
+Client Secret: <XERO_CLIENT_SECRET>
 ```
 
 **Security measures:**

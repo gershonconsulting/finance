@@ -24,6 +24,23 @@ export async function readServiceToken(kv: KVNamespace | undefined): Promise<Ser
   try { const v = await kv.get(SERVICE_TOKEN_KEY); return v ? JSON.parse(v) : null; } catch { return null; }
 }
 
+/**
+ * The only Xero organisation allowed to sign in: env XERO_TENANT_ID, else the
+ * organisation of the stored credential. null = nothing stored yet (first ever
+ * sign-in). Throws if KV fails or the record is unreadable, so a fault can
+ * never be taken for "no owner yet".
+ */
+export async function ownerTenantId(env: { XERO_TENANT_ID?: string; GOALS_KV?: KVNamespace } | undefined): Promise<string | null> {
+  const pinned = env?.XERO_TENANT_ID?.trim();
+  if (pinned) return pinned;
+  const raw = env?.GOALS_KV ? await env.GOALS_KV.get(SERVICE_TOKEN_KEY) : null;
+  if (!raw) return null;
+  let tenantId: unknown;
+  try { tenantId = JSON.parse(raw)?.tenantId; } catch { /* handled below */ }
+  if (typeof tenantId !== 'string' || !tenantId) throw new Error('Stored Xero organisation is unreadable; sign-in is blocked');
+  return tenantId;
+}
+
 export async function writeServiceToken(kv: KVNamespace | undefined, t: Omit<ServiceToken, 'updatedAt'>) {
   if (!kv || !t.refreshToken || !t.tenantId) return;
   try { await kv.put(SERVICE_TOKEN_KEY, JSON.stringify({ ...t, updatedAt: new Date().toISOString() })); } catch (e) { console.error('writeServiceToken', e); }
