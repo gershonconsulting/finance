@@ -99,7 +99,7 @@ Since we've added the demo endpoints, you need to **redeploy** to production:
 **Still need to add:** `https://finance.gershoncrm.com/auth/callback`
 
 Go to: https://developer.xero.com/app/manage
-Client ID: `0CA378B164364DB0821A6014520913E6`
+Client ID: `<XERO_CLIENT_ID>`
 
 ### Step 2: Redeploy on GenSpark
 

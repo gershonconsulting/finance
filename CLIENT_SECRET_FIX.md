@@ -24,7 +24,7 @@ Created at 2026-01-05T02:06:48.1371101Z UTC
 
 **The actual secret** was shown only once when you clicked "Generate a secret". It looks like:
 ```
-1V72d0a3rmemuOng7bW5MikXQTlR60hIiQCpLh0w7ON7E15U
+<XERO_CLIENT_SECRET>
 ```
 
 ---
@@ -96,8 +96,8 @@ Created at 2026-01-05T02:06:48.1371101Z UTC
 
 2. **Click "Load Default Configuration"** button
    - This loads pre-configured, working credentials
-   - Client ID: `0CA378B164364DB0821A6014520913E6`
-   - Client Secret: `1V72d0a3rmemuOng7bW5MikXQTlR60hIiQCpLh0w7ON7E15U`
+   - Client ID: `<XERO_CLIENT_ID>`
+   - Client Secret: `<XERO_CLIENT_SECRET>`
 
 3. **Click "Save Configuration"**
 
@@ -113,7 +113,7 @@ Created at 2026-01-05T02:06:48.1371101Z UTC
 
 **Example Client Secrets (not real):**
 ```
-1V72d0a3rmemuOng7bW5MikXQTlR60hIiQCpLh0w7ON7E15U
+<XERO_CLIENT_SECRET>
 xKz3P9qW7mN2vC5bR8tY6hJ4gF1dS0aL3xK9wQ7eR2tY5uI
 ABCdef123456GHIjkl789012MNOpqr345678STUvwx901234
 ```

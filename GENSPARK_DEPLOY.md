@@ -103,8 +103,8 @@ npm run build
 
 | Variable | Description | Example |
 |----------|-------------|---------|
-| `XERO_CLIENT_ID` | Xero OAuth Client ID | `0CA378B1...` |
-| `XERO_CLIENT_SECRET` | Xero OAuth Client Secret | `1V72d0a3...` |
+| `XERO_CLIENT_ID` | Xero OAuth Client ID | `<XERO_CLIENT_ID>` |
+| `XERO_CLIENT_SECRET` | Xero OAuth Client Secret | `<XERO_CLIENT_SECRET>` |
 | `XERO_REDIRECT_URI` | OAuth callback URL | `https://finance.gershoncrm.com/auth/callback` |
 
 ## 🌐 URLs

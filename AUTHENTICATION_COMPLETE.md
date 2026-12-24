@@ -150,8 +150,8 @@ README.md                           - Added quick fix link and documentation
 
 ### Environment Variables (.dev.vars)
 ```bash
-XERO_CLIENT_ID=0CA378B164364DB0821A6014520913E6
-XERO_CLIENT_SECRET=1V72d0a3rmemuOng7bW5MikXQTlR60hIiQCpLh0w7ON7E15U
+XERO_CLIENT_ID=<XERO_CLIENT_ID>
+XERO_CLIENT_SECRET=<XERO_CLIENT_SECRET>
 XERO_REDIRECT_URI=https://3000-ipvcm98kowbtq5i0syvrt-de59bda9.sandbox.novita.ai/auth/callback
 SESSION_SECRET=your-random-session-secret-change-in-production
 ```
@@ -159,7 +159,7 @@ SESSION_SECRET=your-random-session-secret-change-in-production
 ### Xero App Configuration
 ```
 App Name: GC Reports (or your app name)
-Client ID: 0CA378B164364DB0821A6014520913E6
+Client ID: <XERO_CLIENT_ID>
 Redirect URIs:
   - https://3000-ipvcm98kowbtq5i0syvrt-de59bda9.sandbox.novita.ai/auth/callback
 Scopes:

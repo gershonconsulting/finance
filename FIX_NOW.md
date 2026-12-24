@@ -6,7 +6,7 @@ The Client Secret in your `.dev.vars` file **IS NOT VALID** for your Xero app.
 
 **Error**: `{"error":"invalid_client"}`
 
-**Root Cause**: The Client Secret `1V72d0a3rmemuOng7bW5MikXQTlR60hIiQCpLh0w7ON7E15U` does not match your Xero app's actual secret.
+**Root Cause**: The Client Secret `<XERO_CLIENT_SECRET>` does not match your Xero app's actual secret.
 
 ---
 
@@ -46,7 +46,7 @@ Follow these exact steps:
 
 2. **Paste your NEW Client Secret**:
    - The page will have a form
-   - Client ID is already filled: `0CA378B164364DB0821A6014520913E6`
+   - Client ID is already filled: `<XERO_CLIENT_ID>`
    - **Paste your NEW secret** into the "Client Secret" field
 
 3. **Click "Test Connection with These Credentials"**:
@@ -120,7 +120,7 @@ Follow this checklist in order:
 
 The secret in `.dev.vars` is:
 ```
-1V72d0a3rmemuOng7bW5MikXQTlR60hIiQCpLh0w7ON7E15U
+<XERO_CLIENT_SECRET>
 ```
 
 This secret is **NOT WORKING** because:
@@ -162,7 +162,7 @@ Created at 2026-01-05T02:06:48.1371101Z UTC
 
 4. **Format of a secret**:
    ```
-   1V72d0a3rmemuOng7bW5MikXQTlR60hIiQCpLh0w7ON7E15U
+   <XERO_CLIENT_SECRET>
    ```
    - 48+ characters long
    - Mix of letters and numbers

@@ -5,8 +5,8 @@
 **IMPORTANT: These credentials are for production use only. Keep them secure!**
 
 ```
-XERO_CLIENT_ID=0CA378B164364DB0821A6014520913E6
-XERO_CLIENT_SECRET=-OvY_3_op75SDteQt6tOqvZVyZ3Ihq07aE32QYGOCWiqHhvh
+XERO_CLIENT_ID=<XERO_CLIENT_ID>
+XERO_CLIENT_SECRET=<XERO_CLIENT_SECRET>
 ```
 
 ## Required Redirect URIs in Xero
@@ -26,7 +26,7 @@ https://3000-ipvcm98kowbtq5i0syvrt-de59bda9.sandbox.novita.ai/auth/callback
 ## How to Update Xero OAuth App
 
 1. **Go to:** https://developer.xero.com/app/manage
-2. **Find app with Client ID:** `0CA378B164364DB0821A6014520913E6`
+2. **Find app with Client ID:** `<XERO_CLIENT_ID>`
 3. **Click Edit**
 4. **Redirect URIs section:**
    - Click "Add URI"
@@ -39,15 +39,15 @@ https://3000-ipvcm98kowbtq5i0syvrt-de59bda9.sandbox.novita.ai/auth/callback
 
 ### For Production (finance.gershoncrm.com)
 ```bash
-XERO_CLIENT_ID=0CA378B164364DB0821A6014520913E6
-XERO_CLIENT_SECRET=-OvY_3_op75SDteQt6tOqvZVyZ3Ihq07aE32QYGOCWiqHhvh
+XERO_CLIENT_ID=<XERO_CLIENT_ID>
+XERO_CLIENT_SECRET=<XERO_CLIENT_SECRET>
 XERO_REDIRECT_URI=https://finance.gershoncrm.com/auth/callback
 ```
 
 ### For Sandbox Testing
 ```bash
-XERO_CLIENT_ID=0CA378B164364DB0821A6014520913E6
-XERO_CLIENT_SECRET=-OvY_3_op75SDteQt6tOqvZVyZ3Ihq07aE32QYGOCWiqHhvh
+XERO_CLIENT_ID=<XERO_CLIENT_ID>
+XERO_CLIENT_SECRET=<XERO_CLIENT_SECRET>
 XERO_REDIRECT_URI=https://3000-ipvcm98kowbtq5i0syvrt-de59bda9.sandbox.novita.ai/auth/callback
 ```
 

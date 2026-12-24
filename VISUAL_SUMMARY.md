@@ -41,7 +41,7 @@
 │ Step 1: Update Xero OAuth Redirect URIs                                     │
 │ ┌──────────────────────────────────────────────────────────────────────┐   │
 │ │ Go to: https://developer.xero.com/app/manage                         │   │
-│ │ Client ID: 0CA378B164364DB0821A6014520913E6                          │   │
+│ │ Client ID: <XERO_CLIENT_ID>                          │   │
 │ │ Add redirect URI:                                                    │   │
 │ │   → https://finance.gershoncrm.com/auth/callback                     │   │
 │ │ Save changes                                                         │   │
@@ -81,8 +81,8 @@
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │ 🔐 EMBEDDED CREDENTIALS (No env vars needed!)                               │
 ├─────────────────────────────────────────────────────────────────────────────┤
-│ Client ID:     0CA378B164364DB0821A6014520913E6                             │
-│ Client Secret: -OvY_3_op75SDteQt6tOqvZVyZ3Ihq07aE32QYGOCWiqHhvh             │
+│ Client ID:     <XERO_CLIENT_ID>                             │
+│ Client Secret: <XERO_CLIENT_SECRET>             │
 │ Redirect URI:  Auto-detected based on hostname                              │
 │                → finance.gershoncrm.com → production callback               │
 │                → sandbox.novita.ai → sandbox callback                       │

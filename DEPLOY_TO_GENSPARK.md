@@ -38,7 +38,7 @@ https://finance.gershoncrm.com
 1. https://finance.gershoncrm.com/auth/callback (production)
 2. https://3000-ipvcm98kowbtq5i0syvrt-de59bda9.sandbox.novita.ai/auth/callback (sandbox)
 
-**Client ID:** `0CA378B164364DB0821A6014520913E6`
+**Client ID:** `<XERO_CLIENT_ID>`
 
 **Configure at:** https://developer.xero.com/app/manage
 

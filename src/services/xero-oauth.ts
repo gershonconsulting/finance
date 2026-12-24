@@ -114,8 +114,10 @@ export class XeroOAuthService {
     };
   }
 
-  // Get tenant ID for Gershon Consulting LLC specifically
-  async getTenantId(accessToken: string): Promise<string> {
+  // Get tenant ID for Gershon Consulting LLC specifically. Once the owner's
+  // tenant ID is known it is the only one accepted: the name alone proves
+  // nothing, anyone can give their Xero organisation the same name.
+  async getTenantId(accessToken: string, ownerTenantId: string | null): Promise<string> {
     const response = await fetch('https://api.xero.com/connections', {
       headers: {
         ...XERO_HEADERS,
@@ -133,7 +135,13 @@ export class XeroOAuthService {
       throw new Error('No Xero organizations connected');
     }
 
-    // Filter for "Gershon Consulting LLC" organization only
+    if (ownerTenantId) {
+      const owner = connections.find((conn: any) => String(conn.tenantId).toLowerCase() === ownerTenantId.toLowerCase());
+      if (!owner) throw new Error('This Xero organization is not allowed to sign in here.');
+      return owner.tenantId;
+    }
+
+    // First ever sign-in: "Gershon Consulting LLC" organization only
     const gershonOrg = connections.find((conn: any) => 
       conn.tenantName === 'Gershon Consulting LLC'
     );
