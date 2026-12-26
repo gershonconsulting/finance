@@ -421,7 +421,7 @@ function createInvoiceChart(data) {
 
 // Tab navigation
 // Load invoices
-window.loadInvoices = (...a) => loadInvoices(...a);
+// Global already (classic script): never re-assign window.loadInvoices to a wrapper, it would call itself.
 async function loadInvoices(status = null) {
   try {
     const params = new URLSearchParams();
@@ -433,8 +433,8 @@ async function loadInvoices(status = null) {
     displayInvoices(invoices);
   } catch (error) {
     console.error('Error loading invoices:', error);
-    const tbody = document.getElementById('invoicesTableBody');
-    if (tbody) tbody.innerHTML = '<tr><td colspan="8" class="text-center py-6 text-amber-700 bg-amber-50 font-semibold">Could not load real invoices from Xero. Click Logout in the sidebar and sign in again.</td></tr>';
+    const listEl = document.getElementById('invoiceList');
+    if (listEl) listEl.innerHTML = '<p class="text-center py-6 text-amber-700 bg-amber-50 font-semibold">Could not load invoices from Xero. Click Logout in the sidebar and sign in again.</p>';
     // Do NOT silently swap in displayDemoInvoices() — confusing.
   }
 }
