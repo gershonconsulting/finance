@@ -212,6 +212,7 @@ app.get('/api/health', (c) => {
     releaseDate: '2026-11-13T00:00:00Z',
     server: 'cloudflare-workers',
     fixes: [
+      'v2.26.1: Invoices — the Draft, Paid and All buttons work again',
       'v2.26.0: Security — sessions are signed by the server and expire after 30 days (everyone signs in to Xero once more); only the Gershon Xero organisation can sign in',
       'v2.23.2: One source of truth for the version (package.json) — /api/health and the home page footer no longer hard-code it (footer was stuck on v2.20.0)',
       'v2.23.1: New brand red #FE1B04 (dark #d11200, tint #fff5f5) replaces the old #CC3333 across the app, login/404 pages and e-mail reports',
