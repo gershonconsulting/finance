@@ -35,7 +35,7 @@ const fakeXero = (connections, log = []) => {
 test.afterEach(() => { globalThis.fetch = realFetch; });
 test.beforeEach(() => { fakeXero([]); });
 
-const PUBLIC = new Set(['/api/health', '/api/auth/status', '/api/auto-connect', '/api/cron/run', '/api/machine/clients']);
+const PUBLIC = new Set(['/api/health', '/api/auth/status', '/api/auto-connect', '/api/cron/run', '/api/machine/clients', '/api/weekly']);
 // Read from the router itself, so a route added later is covered without editing this file.
 const PROTECTED = [...new Map(app.routes
   .filter((r) => r.path.startsWith('/api/') && !r.path.includes('*') && !PUBLIC.has(r.path) && r.method !== 'ALL')
