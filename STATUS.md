@@ -7,6 +7,7 @@ Last updated: 2026-12-26 · v2.26.1
 - Deploy route: merge to main → .github/workflows/deploy.yml deploys.
 
 ## ✅ Done
+- ✅ 2026-12-31: GET /api/weekly: read-only weekly figures for the board at dash.gershon.ai. Only the board's own signature opens it (public key at gershon-dash.pages.dev/.well-known/dash-jwks.json); no shared key exists. Same definitions as the weekly e-mail. src/services/dash-auth.ts, dash-weekly.ts; test/dash-weekly.test.mjs.
 - ✅ v2.21.0 weekly/monthly e-mail reports run headless (/api/cron/run).
 - ✅ v2.22.0 Legal section; Sheets/Extract integrations removed.
 - ✅ v2.23.0 (2026-11-10): POST /api/machine/clients — read-only per-client invoice figures (invoiced, paid, owed, overdue, months late, grade) for health.gershon.ai's Business tab. Auth = SHA-256 of the client-platform-matrix secret; no new secret.

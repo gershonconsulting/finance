@@ -19,6 +19,8 @@ import { signSession, verifySession, type SessionData } from './services/session
 import { etHour, addMonths, monthKey, etDay } from './services/account-overview';
 import { normalizeQuotes, summarizeQuotes, closingWithoutQuote } from './services/quotes';
 import { loadClosing } from './services/closing';
+import { dashAuthorized, weekFrom } from './services/dash-auth';
+import { financeWeekly } from './services/dash-weekly';
 import pkg from '../package.json';
 
 type Bindings = {
@@ -103,6 +105,7 @@ const PUBLIC_API_PATHS = new Set<string>([
   '/api/auth/status',  // the login page asks this to decide where to send you
   '/api/auto-connect', // returns only a Xero authorisation URL
   '/api/cron/run',     // v2.21.0 — scheduler ping; sends only to fixed internal recipients, once per period, returns no figures
+  '/api/weekly', // weekly board figures; checks the board's signature itself (services/dash-auth.ts)
   '/api/machine/clients', // v2.23.0 — read-only per-client invoice figures for health.gershon.ai; checks a SHA-256 of the matrix secret itself
 ]);
 
@@ -1959,6 +1962,23 @@ app.post('/api/machine/clients', async (c) => {
   } catch (e: any) {
     console.error('machine/clients error:', e);
     return c.json({ ok: false, error: e.message || 'failed' }, 500);
+  }
+});
+
+// One week's figures for the weekly board. Read-only; only the board's signature opens it.
+app.get('/api/weekly', async (c) => {
+  if (!(await dashAuthorized(c.req.header('Authorization'), 'finance'))) return c.json({ error: 'Unauthorized' }, 401);
+  const w = weekFrom(c.req.url);
+  if (!w) return c.json({ error: 'start and end must be a Monday-to-Sunday week' }, 400);
+  try {
+    const xero = await serviceXero(c);
+    if (!xero) return c.json({ error: 'Xero sign-in needed' }, 503);
+    const { invoices, payments } = await loadLedger(xero);
+    c.header('Cache-Control', 'no-store');
+    return c.json(financeWeekly(invoices, payments, w, new Date(), await legalSettings(c.env?.GOALS_KV)));
+  } catch (e: any) {
+    console.error('weekly board error:', e);
+    return c.json({ error: 'failed' }, 500);
   }
 });
 
