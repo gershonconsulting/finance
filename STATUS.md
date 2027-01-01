@@ -7,6 +7,7 @@ Last updated: 2026-12-26 · v2.26.1
 - Deploy route: merge to main → .github/workflows/deploy.yml deploys.
 
 ## ✅ Done
+- v2.27.0 ✅ 2027-01-01 (Olivier: Campaign's dashboard display is "the norm for ALL dashboard of ALL our platform dashboards and summaries"): raised tiles, numbers that count up, dials next to percentages, bars that grow. Shared file ga-dash.js, copied unchanged from gershonconsulting/campaign docs/dashboard-standard. Display only, no figure changes. ❌ Not yet seen on the live site with real data.
 - ✅ 2026-12-31: GET /api/weekly: read-only weekly figures for the board at dash.gershon.ai. Only the board's own signature opens it (public key at gershon-dash.pages.dev/.well-known/dash-jwks.json); no shared key exists. Same definitions as the weekly e-mail. src/services/dash-auth.ts, dash-weekly.ts; test/dash-weekly.test.mjs.
 - ✅ v2.21.0 weekly/monthly e-mail reports run headless (/api/cron/run).
 - ✅ v2.22.0 Legal section; Sheets/Extract integrations removed.
